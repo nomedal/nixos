@@ -82,8 +82,6 @@ Read this fully before touching any files.
 - NVIDIA RTX 3070 via `modules/hardware/nvidia.nix`
 - 4TB HDDs (sda, sdb) automounted via ntfs3
 - `/etc/nixos` owned by `user` for direct git access without sudo
-- EasyEffects presets (`990DT` output, `SM58-Disco` input) in `configs/`, deployed via `xdg.dataFile`
-  in `home/desktop.nix` (EE 8.x reads presets from `~/.local/share/easyeffects/`, not `~/.config/`)
 - Monitors identified by `desc:` strings in `desktop.lua` (not port names like DP-1) — prevents swap after power cycle
 - Tray-icon autostart (Mullvad, Signal, Vesktop, MEGAsync): each registers its StatusNotifierItem
   exactly once at launch, no retry — starting before quickshell/DMS's tray watcher exists leaves them
@@ -107,6 +105,9 @@ Read this fully before touching any files.
 - Runtime Lua can be tested live with `hyprctl eval '<lua>'` (use `error(x)` to print a value).
 
 ## Both workstations
+- EasyEffects presets (`990DT` output, `SM58-Disco` input) in `configs/`, deployed via `xdg.dataFile`
+  in `home/profiles/contexts/workstation/default.nix` (EE 8.x reads presets from
+  `~/.local/share/easyeffects/`, not `~/.config/`)
 - `hypr-monitor-watch` (reloads Hyprland on monitoradded/monitorremoved) runs as
   `systemd.user.services.hypr-monitor-watch` in `home/profiles/contexts/workstation/default.nix`,
   bound to `hyprland-session.target` — do NOT use `hl.exec_once` (nil in 0.55)
@@ -119,9 +120,7 @@ Read this fully before touching any files.
   the tray/window UI is easy to do by accident. Separately, quitting EE from the tray exits the
   systemd unit (`Restart=on-failure` won't revive a clean exit) — relaunching by hand from the app
   launcher starts a bare, non-service instance instead; bring back the real one with
-  `systemctl --user start easyeffects`. Note the laptop currently has no `990DT`/`SM58-Disco`
-  presets declared (those are desktop-only in `home/desktop.nix`), so an unbypassed laptop EE still
-  runs an empty effects chain.
+  `systemctl --user start easyeffects`.
 - **Tailscale clobbers Mullvad's ct marks — FIXED 2026-10-25** (`modules/mullvad-tailscale.nix`,
   problem #6). Symptom: `mullvad-exclude curl` times out (Firefox split-tunnel dead) on a known-good
   kernel, and Tailscale peers stay on DERP (no direct paths). Cause: Tailscale 1.104.1 (from the
