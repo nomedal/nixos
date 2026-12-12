@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reload Hyprland config when a monitor reconnects, fixing cursor boundary state."""
+"""Reload Hyprland config when a monitor is added/removed (cursor boundary state, laptop lid/dock logic)."""
 import socket, os, subprocess, time
 
 def main():
@@ -16,7 +16,7 @@ def main():
                     buf += chunk
                     while b"\n" in buf:
                         line, buf = buf.split(b"\n", 1)
-                        if line.startswith(b"monitoradded"):
+                        if line.startswith((b"monitoradded>>", b"monitorremoved>>")):
                             time.sleep(2)
                             subprocess.run(["hyprctl", "reload"])
         except Exception:

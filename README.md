@@ -51,7 +51,7 @@ nixos/
 │   ├── profiles/                      # composable profile sets (base, desktop, coding, media…)
 │   ├── hypr/
 │   │   ├── common.lua                 # Shared Hyprland Lua config (binds, rules, look&feel)
-│   │   ├── laptop.lua                 # Laptop monitor + brightness keys
+│   │   ├── laptop.lua                 # Laptop + dock monitors, lid logic, brightness keys
 │   │   └── desktop.lua                # Desktop monitors + layout
 │   ├── nvim/                          # Neovim config (lazy.nvim)
 │   └── programs/

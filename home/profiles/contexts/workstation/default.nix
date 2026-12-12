@@ -15,6 +15,28 @@
     systemd.enable = true;
   };
 
+  # Reloads Hyprland on monitoradded/monitorremoved (both hosts): fixes cursor
+  # boundary state after a reconnect, and on the laptop re-runs the lid/dock
+  # logic for eDP-1 in laptop.lua when the dock is plugged or unplugged.
+  home.file.".local/bin/hypr-monitor-watch" = {
+    source = ../../../../scripts/hypr-monitor-watch;
+    executable = true;
+  };
+
+  systemd.user.services.hypr-monitor-watch = {
+    Unit = {
+      Description = "Reload Hyprland config on monitor plug/unplug";
+      After = [ "hyprland-session.target" ];
+      BindsTo = [ "hyprland-session.target" ];
+    };
+    Service = {
+      ExecStart = "%h/.local/bin/hypr-monitor-watch";
+      Restart = "on-failure";
+      RestartSec = "2";
+    };
+    Install.WantedBy = [ "hyprland-session.target" ];
+  };
+
   systemd.user.services.dms = {
     Service = {
       Restart = lib.mkForce "on-failure";

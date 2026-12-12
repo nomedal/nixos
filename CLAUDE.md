@@ -84,7 +84,6 @@ Read this fully before touching any files.
 - `/etc/nixos` owned by `user` for direct git access without sudo
 - EasyEffects presets (`990DT` output, `SM58-Disco` input) in `configs/`, deployed via `xdg.dataFile`
   in `home/desktop.nix` (EE 8.x reads presets from `~/.local/share/easyeffects/`, not `~/.config/`)
-- `hypr-monitor-watch` (reloads Hyprland on monitoradded) runs as `systemd.user.services.hypr-monitor-watch`, bound to `hyprland-session.target` — do NOT use `hl.exec_once` (nil in 0.55)
 - Monitors identified by `desc:` strings in `desktop.lua` (not port names like DP-1) — prevents swap after power cycle
 - Tray-icon autostart (Mullvad, Signal, Vesktop, MEGAsync): each registers its StatusNotifierItem
   exactly once at launch, no retry — starting before quickshell/DMS's tray watcher exists leaves them
@@ -93,6 +92,24 @@ Read this fully before touching any files.
   EasyEffects is launched headless via systemd (`--hide-window --service-mode`, its own supported
   mode) with the same busctl wait as `ExecStartPre` — see `systemd.user.services.easyeffects` in
   `home/profiles/contexts/workstation/default.nix`.
+
+## Laptop-specific
+- **Dock = desktop layout**: the laptop's dock drives the same three monitors as the desktop
+  (MSI center 144Hz, BenQs left/right), declared by `desc:` in `home/hypr/laptop.lua` with the
+  same positions and workspace 1/2/3 pins as `desktop.lua`. The DMS display GUI writes
+  `~/.config/hypr/dms/outputs.lua`, which is deliberately never `require`d: layout lives in git.
+- **eDP-1 lid/dock logic** (`apply_internal()` in `laptop.lua`): lid closed + docked -> panel
+  disabled; lid open + docked -> 4th monitor centered below the MSI (`320x1441`); undocked ->
+  always on. Triggered by `switch:on/off:Lid Switch` binds (explicit state), at config load and
+  `hyprland.start` (reads `/proc/acpi/button/lid/LID0/state`), and on dock plug/unplug via
+  `hypr-monitor-watch` reloading. Staying awake with the lid closed relies on logind's default
+  `HandleLidSwitchDocked = "ignore"` (Docked wins over `HandleLidSwitchExternalPower = "lock"`).
+- Runtime Lua can be tested live with `hyprctl eval '<lua>'` (use `error(x)` to print a value).
+
+## Both workstations
+- `hypr-monitor-watch` (reloads Hyprland on monitoradded/monitorremoved) runs as
+  `systemd.user.services.hypr-monitor-watch` in `home/profiles/contexts/workstation/default.nix`,
+  bound to `hyprland-session.target` — do NOT use `hl.exec_once` (nil in 0.55)
 
 ## Known issues / TODO
 - **EasyEffects "not working" is often just global bypass, not a rebuild regression**: EE looks
