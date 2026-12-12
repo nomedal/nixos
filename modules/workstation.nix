@@ -160,6 +160,24 @@ in
     compositor = "hyprland";
   };
 
+  # sysc-greet 1.3.0's checkPhase is flaky: wall-clock micro-benchmark budgets
+  # (TestBorderShimmerOverheadWithinBudget) and time-dependent shimmer golden
+  # renders (TestBorderGolden) fail on the laptop. The upstream module builds
+  # the package internally (no `package` option), so skip checks by wrapping
+  # buildGo126Module for that one pname only — other Go packages are unchanged.
+  nixpkgs.overlays = [
+    (final: prev: {
+      buildGo126Module = args:
+        let
+          noCheck = a:
+            a // lib.optionalAttrs ((a.pname or "") == "sysc-greet") { doCheck = false; };
+        in
+        prev.buildGo126Module (
+          if lib.isFunction args then (finalAttrs: noCheck (args finalAttrs)) else noCheck args
+        );
+    })
+  ];
+
   # PAM for DMS lock screen
   security.pam.services.hyprlock = {};
 

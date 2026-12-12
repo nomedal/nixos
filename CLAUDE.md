@@ -191,6 +191,11 @@ Read this fully before touching any files.
   a reboot to load and a few days of Brave video use to confirm it's actually fixed. If it
   recurs on 610.43.02, the fallback is disabling hardware video decode in Brave
   (`brave://settings/system`) or removing `nvidia-vaapi-driver`/`LIBVA_DRIVER_NAME` entirely.
+- **sysc-greet checkPhase is flaky** (skipped via overlay in `modules/workstation.nix`): 1.3.0's
+  wall-clock benchmark/golden tests (`TestBorderShimmerOverheadWithinBudget`, `TestBorderGolden`)
+  fail on the laptop. The upstream module has no `package` option, so the overlay wraps
+  `buildGo126Module` and sets `doCheck = false` for pname `sysc-greet` only. Remove it once upstream
+  fixes the tests, and update the wrapped builder name if the Go version (`buildGo126Module`) changes.
 - **Blur unsupported**: DMS shows "background blur: unsupported - compositor" warning on desktop
 - **agenix**: secrets management not yet set up — deferred
 - First nvim launch bootstraps lazy.nvim and downloads plugins (expected)
