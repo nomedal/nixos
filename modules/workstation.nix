@@ -115,6 +115,8 @@ in
     systemd-boot = {
       enable = true;
       configurationLimit = 5;
+      # Memtest86+ boot entry — test new RAM without booting the OS
+      memtest86.enable = true;
     };
     efi.canTouchEfiVariables = true;
   };

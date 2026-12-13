@@ -53,6 +53,8 @@ Read this fully before touching any files.
   game stuck at loading. Verify in `chrome://gpu` → Dawn Info: "Vulkan backend - NVIDIA GeForce
   RTX 3070: Available". Verified on the desktop only so far.
 - Docker, Flatpak, Tailscale, printing (CUPS)
+- Memtest86+ entry in the systemd-boot menu (`boot.loader.systemd-boot.memtest86.enable`,
+  `modules/workstation.nix`, laptop + desktop) — for testing new RAM without booting the OS
 - **Brave is a Flatpak** (`com.brave.Browser`, since 2026-11-09): nixpkgs removed `brave` (no
   committer among its maintainers to ship security fixes). Declared via the `nix-flatpak` input in
   `modules/workstation.nix` (`services.flatpak.packages`, daily auto-update timer). Profile lives in
