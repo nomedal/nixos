@@ -250,6 +250,10 @@ in
   # Desktop packages
   environment.systemPackages = with pkgs; [
     hyprlock
+    # Clipboard CLI (wl-copy/wl-paste) — Claude Code reads pasted images
+    # from the Wayland clipboard via wl-paste (Ctrl+V in the prompt)
+    wl-clipboard
+
     # Filesystem
     ntfs3g
     exfatprogs
